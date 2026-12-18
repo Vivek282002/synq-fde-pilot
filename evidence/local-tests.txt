@@ -1,0 +1,31 @@
+Real PostgreSQL 16.2 integration test run
+fixture 01: HTTP 200 applied
+fixture 02: HTTP 200 applied
+fixture 03: HTTP 200 applied
+fixture 04: HTTP 200 stale
+fixture 05: HTTP 200 retry
+fixture 06: HTTP 200 duplicate_revision
+fixture 07: HTTP 200 applied
+fixture 08: HTTP 200 applied
+fixture 09: HTTP 200 stale
+fixture 10: HTTP 200 applied
+fixture 11: HTTP 200 applied
+fixture 12: HTTP 409 revision_conflict
+GET /ready: HTTP 200; PostgreSQL schema readable
+alder_operations / Kite Bearings: HTTP 200 answered; citations verified
+alder_finance / Kite Bearings: HTTP 200 conflicting_evidence; citations verified
+birch_operations / Kite Bearings: HTTP 200 answered; citations verified
+birch_finance / Kite Bearings: HTTP 200 answered; citations verified
+alder_operations / Finch Metals: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Cedar Components: HTTP 200 insufficient_evidence; citations verified
+alder_operations / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Wren Plastics: HTTP 200 answered; citations verified
+birch_finance / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+Smoke check PASS
+...Concurrent revisions [(200, 'applied'), (200, 'applied')]; retries [(200, 'retry'), (200, 'applied')]; duplicates [(200, 'applied'), (200, 'duplicate_revision')]; revision conflicts [(200, 'applied'), (409, 'revision_conflict')]; ID conflicts [(200, 'applied'), (409, 'event_id_conflict')]; final revision=10; accepted events=7
+.LOCAL PostgreSQL (not Neon); PostgreSQL 16.2
+Unique marker: deployment-smoke-a6854b1ee6994902a561e25f618d7d7a
+API accepted marker; independent DB connection verified recorded event and current revision.
+API read the same marker and returned the exact citation. Deployment check PASS
+......
+10 passed in 3.94s

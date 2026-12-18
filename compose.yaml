@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python -m scripts.generate_credentials}
+      POSTGRES_DB: pilot
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pilot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pilot -d pilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://pilot:${POSTGRES_PASSWORD}@db:5432/pilot
+      MIGRATION_DATABASE_URL: postgresql://pilot:${POSTGRES_PASSWORD}@db:5432/pilot
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pilot_data:

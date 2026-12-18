@@ -1,0 +1,43 @@
+LOCAL HTTP REPLAY AND SMOKE CHECK (PostgreSQL 16.2, not Neon)
+01 alder_feed: HTTP 200 applied
+02 birch_feed: HTTP 200 applied
+03 alder_feed: HTTP 200 applied
+04 alder_feed: HTTP 200 stale
+05 alder_feed: HTTP 200 retry
+06 alder_feed: HTTP 200 duplicate_revision
+07 alder_feed: HTTP 200 applied
+08 alder_feed: HTTP 200 applied
+09 alder_feed: HTTP 200 stale
+10 alder_feed: HTTP 200 applied
+11 alder_feed: HTTP 200 applied
+12 alder_feed: HTTP 409 revision_conflict
+Replay complete; final 409 is intentional.
+GET /ready: HTTP 200; PostgreSQL schema readable
+alder_operations / Kite Bearings: HTTP 200 answered; citations verified
+alder_finance / Kite Bearings: HTTP 200 conflicting_evidence; citations verified
+birch_operations / Kite Bearings: HTTP 200 answered; citations verified
+birch_finance / Kite Bearings: HTTP 200 answered; citations verified
+alder_operations / Finch Metals: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Cedar Components: HTTP 200 insufficient_evidence; citations verified
+alder_operations / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Wren Plastics: HTTP 200 answered; citations verified
+birch_finance / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+Smoke check PASS
+LOCAL PostgreSQL (not Neon); PostgreSQL 16.2
+Unique marker: deployment-smoke-6b275f33c1cf4b0dae65b04f83925832
+API accepted marker; independent DB connection verified recorded event and current revision.
+API read the same marker and returned the exact citation. Deployment check PASS
+Replay again:
+01 alder_feed: HTTP 200 retry
+02 birch_feed: HTTP 200 retry
+03 alder_feed: HTTP 200 retry
+04 alder_feed: HTTP 200 retry
+05 alder_feed: HTTP 200 retry
+06 alder_feed: HTTP 200 retry
+07 alder_feed: HTTP 200 retry
+08 alder_feed: HTTP 200 retry
+09 alder_feed: HTTP 200 retry
+10 alder_feed: HTTP 200 retry
+11 alder_feed: HTTP 200 retry
+12 alder_feed: HTTP 409 revision_conflict
+Replay complete; final 409 is intentional.

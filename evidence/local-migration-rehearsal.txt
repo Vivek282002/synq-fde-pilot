@@ -1,0 +1,4 @@
+V1 applied
+V1: event ingested; answer and citation verified
+V2 applied: same answer, original event still deduplicated
+Migration rerun is a no-op; rehearsal PASS
