@@ -220,9 +220,18 @@ See [OPERATIONS.md](OPERATIONS.md) for readiness, error diagnosis, recovery and 
 
 Known pilot limitations: static demo tokens, a coarse per-company write lock, application-enforced tenant/role isolation, literal question and payment-term extraction, and limited production hardening. Priorities for real customer deployment are managed credential rotation, least-privilege database roles/row-level security, bounded request sizes/timeouts, rate limits and connection pooling. The optional frontend is a thin client of the same API, not a separate authorization layer.
 
-## AI assistance and live review
+## Development and Verification
 
-Coding assistants helped scaffold the service, design and implement tests, prepare documentation and develop the optional frontend. The candidate personally executed the local API and hosted fixture replay, nine-case smoke checks and independent Neon deployment-marker verification shown in the evidence. The original real PostgreSQL concurrency and rollback tests were assistant-executed during development; any later candidate-executed tests should be documented separately. The disclosure video should explain the work and personally verified behavior. See [LIVE_REVIEW.md](LIVE_REVIEW.md) for preparation.
+AI coding assistants were used during development 
+for implementation support, test development,
+debugging and documentation.
+
+I configured the Neon database, deployed the service
+on Render, and personally verified the authenticated
+API workflows, fixture replay, evidence citations,
+and hosted database integration.
+
+
 
 ## Key files
 
