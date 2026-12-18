@@ -1,0 +1,125 @@
+SYNQ FDE PILOT — NEON MIGRATION AND DATABASE VERIFICATION
+Date: 18 December 2026
+Project: synq-fde-pilot (mute-hat-72052699)
+Region: AWS Asia Pacific (Singapore)
+Target branch: production (br-orange-cherry-bilvhfc7)
+Database: neondb
+PostgreSQL: 18.7 (fc890652)
+Method: actual Neon connector SQL transactions and catalog/read queries.
+
+1. Isolated migration rehearsal
+Branch: migration-rehearsal (br-mute-block-biva9uht)
+Parent: br-orange-cherry-bilvhfc7
+The branch was created from the empty pilot branch. Version 001 was applied in a transaction, using the SQL in the source archive and writing its checksum to schema_migrations. A synthetic rehearsal event, revision and current pointer were then inserted in one transaction. The evidence was read using the application's current-revision join and visibility predicates.
+
+Before migration 002 (actual query result):
+[
+  {
+    "document_id": "rehearsal-doc",
+    "revision": "1",
+    "excerpt": "Payment terms: net 21 days."
+  }
+]
+
+An initial attempt to run 002 failed with SQLSTATE 42601 because the connector-side statement splitter split a semicolon in a SQL comment. Verification showed only migration 001 had been recorded. The retry removed full-line SQL comments before splitting and applied the unchanged migration's executable statements and exact original file hash transactionally.
+
+After migration 002 (actual query result):
+{
+  "evidence": [
+    {
+      "excerpt": "Payment terms: net 21 days.",
+      "revision": 1,
+      "document_id": "rehearsal-doc"
+    }
+  ],
+  "migrations": [
+    {
+      "sha256": "de829de18378d268b890ac3d3f0bc7149eeeadfff9a2c554c5611a8134457e35",
+      "version": "001_initial_schema.sql"
+    },
+    {
+      "sha256": "52e7440ee79aedbf13ed5d21ea37681160a1ee491f50e08bb6f10ae3602fb20b",
+      "version": "002_supplier_index.sql"
+    }
+  ],
+  "event_count": "1",
+  "index_count": "1"
+}
+
+Result: both checksummed migration rows exist, supplier index exists, one original event remains, and the same document revision and supporting line remain readable. This verifies additive migration/data preservation on actual Neon. It is a SQL-level rehearsal, not a run of scripts/rehearse.py against Neon. The local Python rehearsal is separately included in the original source archive.
+
+2. Target branch migration
+The target branch had no application tables before migration.
+Applied both ordered migrations in separate transactions using the archive's SQL and exact original file checksums. The transactions took the same advisory transaction lock as the migration runner and inserted the version and SHA-256 row.
+
+Actual verification query result:
+{
+  "database": "neondb",
+  "postgres_version": "18.7 (fc890652)",
+  "migrations": [
+    "001_initial_schema.sql",
+    "002_supplier_index.sql"
+  ],
+  "checksums": [
+    {
+      "sha256": "de829de18378d268b890ac3d3f0bc7149eeeadfff9a2c554c5611a8134457e35",
+      "version": "001_initial_schema.sql"
+    },
+    {
+      "sha256": "52e7440ee79aedbf13ed5d21ea37681160a1ee491f50e08bb6f10ae3602fb20b",
+      "version": "002_supplier_index.sql"
+    }
+  ],
+  "companies": [
+    "Alder",
+    "Birch"
+  ],
+  "events": "0",
+  "current_documents": "0",
+  "revisions": "0",
+  "supplier_indexes": "1"
+}
+
+Actual table catalog:
+[
+  {
+    "table_schema": "public",
+    "table_name": "companies",
+    "table_type": "BASE TABLE"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "current_documents",
+    "table_type": "BASE TABLE"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "document_revisions",
+    "table_type": "BASE TABLE"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "feed_events",
+    "table_type": "BASE TABLE"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "schema_migrations",
+    "table_type": "BASE TABLE"
+  }
+]
+
+Migration source checksums:
+001_initial_schema.sql de829de18378d268b890ac3d3f0bc7149eeeadfff9a2c554c5611a8134457e35
+002_supplier_index.sql 52e7440ee79aedbf13ed5d21ea37681160a1ee491f50e08bb6f10ae3602fb20b
+
+The target contains only the two companies and migration/schema metadata; the original event fixture has deliberately NOT been inserted by direct SQL. It should be replayed through the authenticated HTTP API on a fresh database. No database passwords, URI credentials, or demo tokens appear in this evidence.
+
+3. Remaining cloud verification
+Configure the app's DATABASE_URL and MIGRATION_DATABASE_URL privately using the target branch direct connection URI, run python -m scripts.migrate (expected no-op because hashes match), then run the API, fixture replay, smoke check and deployment_check.
+The hosted API, actual authenticated HTTP fixture replay against Neon, and API-to-Neon marker check have NOT been verified at the time of this evidence.
+
+Neon console links:
+https://console.neon.tech/app/projects/mute-hat-72052699/branches/br-orange-cherry-bilvhfc7
+https://console.neon.tech/app/projects/mute-hat-72052699/branches/br-mute-block-biva9uht
+

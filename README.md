@@ -119,7 +119,26 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step cloud setup and how to colle
 
 ## Evidence status
 
-The included `evidence/` files are actual local PostgreSQL 16.2 results generated while developing the source. They are not Neon cloud deployment evidence. Complete the cloud steps and add your own command outputs and sanitized screenshots before submission. The source archive does not include secrets or a prerecorded AI-disclosure video.
+**Deployed and verified on 18 December 2026.**
+
+- Hosted API: https://synq-fde-pilot-ci9f.onrender.com
+- Swagger: https://synq-fde-pilot-ci9f.onrender.com/docs
+- Readiness: https://synq-fde-pilot-ci9f.onrender.com/ready
+- Neon PostgreSQL 18.7, Singapore; the pilot schema is on the production branch of the disposable project.
+- Initial deployed code commit: `8146de938fd77b169c7cb19af8a558d435955744`.
+
+Evidence:
+
+| File | What it demonstrates |
+| --- | --- |
+| [local-tests.txt](evidence/local-tests.txt) | 10 real PostgreSQL 16.2 integration tests, including concurrency and rollback; assistant-executed during development |
+| [local-http-smoke.txt](evidence/local-http-smoke.txt) | Actual local HTTP fixture replay and smoke checks |
+| [local-migration-rehearsal.txt](evidence/local-migration-rehearsal.txt) | Actual Python migration rehearsal on local PostgreSQL |
+| [neon-migration-evidence.txt](evidence/neon-migration-evidence.txt) | SQL-level Neon migration rehearsal on a separate branch and verified pilot migrations |
+| [neon-local-api-verification.txt](evidence/neon-local-api-verification.txt) | Candidate-executed local HTTP API replay, smoke and deployment-marker checks against Neon |
+| [hosted-api-verification.txt](evidence/hosted-api-verification.txt) | Render build/startup, candidate-executed hosted API checks, independent Neon marker verification |
+
+The provided deployment is already seeded. Do not run `--clean` against it. See DEPLOYMENT.md for credentials and fresh local fallback instructions. The source contains no credentials; temporary demo token access should be shared privately with reviewers if requested. The candidate records their own AI-disclosure video.
 
 ## Key files
 

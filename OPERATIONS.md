@@ -21,7 +21,7 @@ A per-company transaction row lock is easy to audit and covers races involving b
 
 ## Known gaps and next priorities
 
-- Cloud deployment evidence must be completed from the user's Neon and hosting accounts. Local PostgreSQL test results are included and accurately labeled. Container image build was not available in the development workspace.
+- The container was built and deployed on Render and the API verified against Neon. The pilot uses free-tier resources, so idle cold starts and service/connection limits may affect availability; use the local container fallback if needed. All test and migration evidence is clearly labeled by environment.
 - Demo bearer tokens are static environment secrets; rotate after the exercise. Next: managed authentication/rotation, least-privilege database roles and PostgreSQL row-level security as defense in depth. The pilot isolates tenants/roles in the application queries.
 - Bounded request sizes, sensible term/ID length limits, rate limiting, DB statement/lock timeouts and bounded connection pooling are next production hardening tasks. Pathological huge fields can exceed database index or Python numeric limits; normal synthetic fixture and expected business values are supported. A fixed company-level lock is not designed for bulk write throughput.
 - The regex intentionally supports only the specified payment-term syntax and literal question. No OCR, connectors, LLM, frontend, source document download, or real customer integration.

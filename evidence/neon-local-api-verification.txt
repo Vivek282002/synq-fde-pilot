@@ -1,0 +1,65 @@
+SYNQ FDE PILOT — LOCAL HTTP API WITH NEON POSTGRESQL
+18 December 2026
+Project: mute-hat-72052699
+Branch: br-orange-cherry-bilvhfc7
+Database: neondb
+
+Source: Candidate supplied the following Windows PowerShell command outputs after running the local FastAPI service against Neon. The deployment marker and counts were then independently verified through the connected Neon database.
+
+Invoke-RestMethod http://127.0.0.1:8000/ready
+status: ready
+database: postgresql
+
+python -m scripts.replay --clean
+01 alder_feed: HTTP 200 applied
+02 birch_feed: HTTP 200 applied
+03 alder_feed: HTTP 200 applied
+04 alder_feed: HTTP 200 stale
+05 alder_feed: HTTP 200 retry
+06 alder_feed: HTTP 200 duplicate_revision
+07 alder_feed: HTTP 200 applied
+08 alder_feed: HTTP 200 applied
+09 alder_feed: HTTP 200 stale
+10 alder_feed: HTTP 200 applied
+11 alder_feed: HTTP 200 applied
+12 alder_feed: HTTP 409 revision_conflict
+Replay complete; final 409 is intentional.
+
+python -m scripts.smoke_check
+GET /ready: HTTP 200; PostgreSQL schema readable
+alder_operations / Kite Bearings: HTTP 200 answered; citations verified
+alder_finance / Kite Bearings: HTTP 200 conflicting_evidence; citations verified
+birch_operations / Kite Bearings: HTTP 200 answered; citations verified
+birch_finance / Kite Bearings: HTTP 200 answered; citations verified
+alder_operations / Finch Metals: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Cedar Components: HTTP 200 insufficient_evidence; citations verified
+alder_operations / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Wren Plastics: HTTP 200 answered; citations verified
+birch_finance / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+Smoke check PASS
+
+python -m scripts.deployment_check
+Neon endpoint; PostgreSQL 18.7 (fc890652)
+Unique marker: deployment-smoke-779a57b53ef249dda17f1cae9cfa4ce3
+API accepted marker; independent DB connection verified recorded event and current revision.
+API read the same marker and returned the exact citation. Deployment check PASS
+
+Independent verification directly against the Neon branch:
+[
+  {
+    "postgres_version": "18.7 (fc890652)",
+    "recorded_events": "11",
+    "revisions": "10",
+    "current_documents": "7",
+    "marker": {
+      "status": "applied",
+      "company": "Alder",
+      "event_id": "deployment-smoke-779a57b53ef249dda17f1cae9cfa4ce3",
+      "revision": 1,
+      "document_id": "deployment-smoke-779a57b53ef249dda17f1cae9cfa4ce3"
+    }
+  }
+]
+
+Scope: genuine local API + Neon connectivity and authenticated behavior, not yet evidence of a public hosted API. Next step: deploy the container-backed service to a hosting sandbox with the same privately configured credentials, re-run the smoke and deployment checks against its HTTPS URL, and record the output.
+

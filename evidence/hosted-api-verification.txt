@@ -1,0 +1,72 @@
+SYNQ FDE PILOT — HOSTED API VERIFICATION
+18 December 2026
+Service: https://synq-fde-pilot-ci9f.onrender.com
+Swagger: https://synq-fde-pilot-ci9f.onrender.com/docs
+Repository: https://github.com/Vivek282002/synq-fde-pilot (private)
+Deployed code commit: 8146de938fd77b169c7cb19af8a558d435955744
+Database: Neon PostgreSQL 18.7 (fc890652)
+Project: mute-hat-72052699 / branch br-orange-cherry-bilvhfc7 / neondb
+
+1. Render build and service startup
+Reported by candidate from Render build logs:
+- Docker image built from GitHub main and pinned application dependencies.
+- Runtime startup complete; Uvicorn bound to 0.0.0.0:10000.
+- Service reported live at the HTTPS URL above.
+Independent browser check: GET /ready returned {"status":"ready","database":"postgresql"}.
+
+2. Candidate-executed authenticated checks (verbatim status output)
+python -m scripts.replay --url $base
+01 alder_feed: HTTP 200 retry
+02 birch_feed: HTTP 200 retry
+03 alder_feed: HTTP 200 retry
+04 alder_feed: HTTP 200 retry
+05 alder_feed: HTTP 200 retry
+06 alder_feed: HTTP 200 retry
+07 alder_feed: HTTP 200 retry
+08 alder_feed: HTTP 200 retry
+09 alder_feed: HTTP 200 retry
+10 alder_feed: HTTP 200 retry
+11 alder_feed: HTTP 200 retry
+12 alder_feed: HTTP 409 revision_conflict
+Replay complete; final 409 is intentional.
+
+python -m scripts.smoke_check --url $base
+GET /ready: HTTP 200; PostgreSQL schema readable
+alder_operations / Kite Bearings: HTTP 200 answered; citations verified
+alder_finance / Kite Bearings: HTTP 200 conflicting_evidence; citations verified
+birch_operations / Kite Bearings: HTTP 200 answered; citations verified
+birch_finance / Kite Bearings: HTTP 200 answered; citations verified
+alder_operations / Finch Metals: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Cedar Components: HTTP 200 insufficient_evidence; citations verified
+alder_operations / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+alder_finance / Wren Plastics: HTTP 200 answered; citations verified
+birch_finance / Wren Plastics: HTTP 200 insufficient_evidence; citations verified
+Smoke check PASS
+
+python -m scripts.deployment_check --url $base
+Neon endpoint; PostgreSQL 18.7 (fc890652)
+Unique marker: deployment-smoke-0f7a8303af054b1b8d2254374a09f09a
+API accepted marker; independent DB connection verified recorded event and current revision.
+API read the same marker and returned the exact citation. Deployment check PASS
+
+3. Independent direct verification against Neon after the hosted check
+[
+  {
+    "postgres_version": "18.7 (fc890652)",
+    "recorded_events": "12",
+    "revisions": "11",
+    "current_documents": "8",
+    "marker": {
+      "line": "Payment terms: net 17 days.",
+      "status": "applied",
+      "company": "Alder",
+      "event_id": "deployment-smoke-0f7a8303af054b1b8d2254374a09f09a",
+      "revision": 1,
+      "document_id": "deployment-smoke-0f7a8303af054b1b8d2254374a09f09a"
+    }
+  }
+]
+
+The 12 recorded events include the 10 unique accepted fixture events and two synthetic deployment markers (local API and hosted API). The 11 revision rows include two markers; the 8 current pointers include two markers. The actual new marker and its exact source line were independently read directly from Neon, proving the hosted API wrote to the intended database.
+No secrets are included. A fresh database is required for --clean. Replays against this already seeded deployment must omit --clean.
+

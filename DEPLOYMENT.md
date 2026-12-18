@@ -1,6 +1,6 @@
 # Deployment checklist (Neon + container host)
 
-Status when the source was prepared: local PostgreSQL tests, HTTP replay, smoke checks and migration rehearsal have run. **Neon and the container host are not provisioned or verified yet.** This document is the procedure to complete that requirement from your own accounts. Never paste connection strings or bearer tokens into an AI chat, source file, README, public form, or screenshot.
+**Deployment completed and verified on 18 December 2026.** Hosted API: https://synq-fde-pilot-ci9f.onrender.com (Render Docker service; Neon PostgreSQL 18.7). The commands below also serve as reproducible setup guidance for a fresh sandbox. Existing deployment evidence is in evidence/. Never paste connection strings or bearer tokens into an AI chat, source file, README, public form, or screenshot.
 
 ## 1. Create an empty Neon sandbox
 
@@ -14,7 +14,7 @@ python -m scripts.migrate
 python -m scripts.migrate
 ```
 
-Expected: first command applies two files; second applies none. Your cloud database must be fresh. Record actual output; don't screenshot .env.
+Expected on an empty database: first command applies two files; second applies none. On the existing deployed database both should be no-ops. Record actual output; don't screenshot .env.
 
 **Connection choice:** direct both for app and migration runner. Low pilot traffic and short-lived connections make this easier to reason about. For higher concurrency switch app to a bounded pool (possibly Neon pooled endpoint), leaving migrations on direct. No persistent session state is required: locks are transaction-scoped, and auto-prepared statements are disabled. See Neon [pooling docs](https://neon.com/docs/connect/connection-pooling).
 
@@ -26,7 +26,7 @@ In the Neon console create another disposable database (e.g., `pilot_rehearsal`)
 python -m scripts.rehearse | Tee-Object evidence/neon-migration-rehearsal.txt
 ```
 
-The script refuses a nonempty schema, applies v1, creates a synthetic event, checks the answer, applies additive v2, verifies the exact same answer and original event deduplication, and reruns migrations (no-op). Keep the disposable rehearsal database separate; delete it after review if desired.
+A SQL-level rehearsal was completed on Neon branch migration-rehearsal and is documented in evidence/neon-migration-evidence.txt; do not rerun the fresh-database script against that populated rehearsal database. The script refuses a nonempty schema, applies v1, creates a synthetic event, checks the answer, applies additive v2, verifies the exact same answer and original event deduplication, and reruns migrations (no-op). Keep the disposable rehearsal database separate; delete it after review if desired.
 
 The same rehearsal is possible with Docker locally: while .env still points to the generated local DB, create a second database and set REHEARSAL_DATABASE_URL in PowerShell:
 
@@ -48,16 +48,16 @@ Render is one option; a different sandbox capable of running the Dockerfile is f
 - Set health check path to /ready. Deploy after the migrations above succeed. Save the assigned HTTPS base URL for the private submission. Do not grant public access to your private repo.
 - If sharing access with reviewers, share **temporary synthetic reader/feed credentials only through a private channel**. They do not need your database password. Rotate or revoke demo credentials after the review.
 
-Official host instructions: https://render.com/docs/docker and https://render.com/docs/web-services. The local Docker image config is supplied but a container build itself was not run in the development workspace.
+Official host instructions: https://render.com/docs/docker and https://render.com/docs/web-services. The Dockerfile was successfully built by Render and the Uvicorn service started on port 10000; see the hosted verification evidence.
 
 ## 4. Verify cloud reads and capture evidence
 
-PowerShell (replace the placeholder with your actual HTTPS service URL):
+PowerShell (current deployment is already seeded, so replay without --clean):
 
 ```powershell
-$base = "https://YOUR-SERVICE.onrender.com"
+$base = "https://synq-fde-pilot-ci9f.onrender.com"
 Invoke-RestMethod "$base/ready"
-python -m scripts.replay --url $base --clean | Tee-Object evidence/neon-replay.txt
+python -m scripts.replay --url $base | Tee-Object evidence/neon-replay.txt
 python -m scripts.smoke_check --url $base | Tee-Object evidence/neon-smoke.txt
 python -m scripts.deployment_check --url $base | Tee-Object evidence/neon-deployment-check.txt
 python -m scripts.replay --url $base
@@ -71,7 +71,7 @@ If you prefer a local API using the cloud DB before deploying, use `python -m uv
 
 - Source archive or private repository invitation (confirm reviewer access with Synq).
 - Hosted URL (if working), redacted service dashboard and Neon database screenshots, actual command evidence.
-- Test output and migration rehearsal output; the included local evidence is useful but not a substitute for a Neon deployment.
+- Test output, local and Neon migration rehearsal output, and actual cloud API evidence; see the README evidence list.
 - Operations note and your own AI-disclosure video.
 - If hosting blocks you, state exactly what is blocked and include the reproducible local fallback and evidence. Do not claim a deployment that you did not complete.
 
