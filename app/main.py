@@ -2,7 +2,8 @@
 import logging
 from typing import Annotated
 import psycopg
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from app.auth import authenticate, authorize
@@ -13,6 +14,19 @@ from app.answers import answer, SUPPORTED_QUESTION
 from app.schemas import Event, Question
 
 logger = logging.getLogger("pilot")
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def bearer_header(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_scheme)
+    ]
+) -> str | None:
+    if credentials is None:
+        return None
+
+    return f"{credentials.scheme} {credentials.credentials}"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -47,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ready", "database": "postgresql"}
 
     @app.post("/events")
-    def events(event: Event, authorization: Annotated[str | None, Header()] = None):
+    def events(event: Event,authorization: Annotated[str | None, Depends(bearer_header)]):
         identity = authorize(authenticate(authorization, settings), "feed")
         try:
             status = ingest(settings.database_url, identity.company, event)
@@ -56,7 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": status}
 
     @app.post("/answers")
-    def answers(question: Question, authorization: Annotated[str | None, Header()] = None):
+    def answers(question: Question,authorization: Annotated[str | None, Depends(bearer_header)]):
         identity = authorize(authenticate(authorization, settings), "operations", "finance")
         if question.question.strip().casefold() != SUPPORTED_QUESTION:
             raise HTTPException(422, detail="unsupported_question")
