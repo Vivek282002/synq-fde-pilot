@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Procurement Evidence Pilot</title>
+  <link rel="stylesheet" href="/pilot-assets/pilot.css">
+  <script src="/pilot-assets/pilot.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">P</span><span>Procurement<span class="brand-accent">Pilot</span></span></a>
+      <div class="top-actions">
+        <span id="db-status" class="connection" role="status"><span class="status-dot"></span>Checking database…</span>
+        <button id="refresh-status" type="button" class="small-button" title="Check database readiness">Refresh</button>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="docs-link">API docs ↗</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">SUPPLIER DOCUMENTS</p>
+        <h1>Find payment terms.<br><span>Know your source.</span></h1>
+        <p class="intro-copy">Look up current payment terms from supplier documents, with precise citations and access-aware results.</p>
+      </div>
+      <div class="intro-note">
+        <span class="note-mark" aria-hidden="true">✓</span>
+        <div><strong>Evidence first</strong><p>Current revisions only. No guessing when evidence is missing or contradictory.</p></div>
+      </div>
+    </div>
+
+    <section class="guide" aria-labelledby="guide-title">
+      <div class="section-top"><h2 id="guide-title">How to use</h2><span class="muted">Start with the supplied demo dataset</span></div>
+      <div class="guide-grid">
+        <div class="guide-step"><span class="step-number">1</span><div><h3>Choose an example</h3><p>Pick a sample below or enter a supplier name.</p></div></div>
+        <div class="guide-step"><span class="step-number">2</span><div><h3>Enter your access token</h3><p>Use the matching, privately shared reader token. Paste the token only.</p></div></div>
+        <div class="guide-step"><span class="step-number">3</span><div><h3>Check the evidence</h3><p>Run the lookup and inspect the exact document, revision and quoted line.</p></div></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Pilot tools">
+      <button id="lookup-tab" type="button" class="tab active" aria-controls="lookup-panel" aria-pressed="true">Payment terms</button>
+      <button id="feed-tab" type="button" class="tab" aria-controls="feed-panel" aria-pressed="false">Feed playground</button>
+    </nav>
+
+    <section id="lookup-panel" aria-labelledby="lookup-tab" class="workspace">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Payment terms lookup</h2><p>Search the documents visible to your credential.</p></div><span class="endpoint">POST /answers</span></div>
+          <form id="lookup-form" autocomplete="off">
+            <div class="field"><label for="reader">Example credential</label>
+              <select id="reader">
+                <option value="alder_operations">Alder · Operations</option>
+                <option value="alder_finance">Alder · Finance</option>
+                <option value="birch_operations">Birch · Operations</option>
+                <option value="birch_finance">Birch · Finance</option>
+              </select>
+              <p class="field-help">This selection is a token guide only; the API determines access from the token itself.</p>
+            </div>
+            <div class="field"><label for="reader-token">Reader access token</label>
+              <div class="token-wrap"><input id="reader-token" type="password" placeholder="Paste your reader token" autocomplete="off" spellcheck="false"><button id="clear-reader" type="button" class="text-button">Clear</button></div>
+              <p class="field-help">Use <code id="reader-label">TOKEN_ALDER_OPERATIONS</code> from your private credentials. Do not include Bearer.</p>
+            </div>
+            <div class="field"><label for="supplier">Supplier name</label><input id="supplier" type="text" placeholder="e.g. Kite Bearings" value="Kite Bearings" required maxlength="300"></div>
+            <div class="field"><label for="question">Question</label><input id="question" type="text" readonly value="What are the payment terms?"><p class="field-help">This pilot supports this payment-terms question.</p></div>
+            <button id="lookup-submit" class="primary" type="submit">Find payment terms <span aria-hidden="true">→</span></button>
+            <p class="privacy-note">Tokens are sent only to this service and are not stored by the page. Clear them before sharing your screen.</p>
+          </form>
+        </section>
+        <section class="panel results" aria-labelledby="result-title">
+          <div class="panel-heading"><div><h2 id="result-title">Answer &amp; evidence</h2><p>Live response from the API.</p></div><span id="answer-http" class="http-status" hidden></span></div>
+          <div id="answer-result" class="empty-state" aria-live="polite"><span class="empty-icon" aria-hidden="true">≡</span><strong>No lookup yet</strong><p>Submit a question to see the payment terms and supporting citations here.</p></div>
+          <details id="answer-raw" class="raw" hidden><summary>View raw API response</summary><pre id="answer-json"></pre></details>
+        </section>
+      </div>
+      <aside class="panel examples">
+        <div class="panel-heading"><div><h2>Try a sample</h2><p>Choose a case to fill the lookup form. Results below are expected for the supplied fixtures, not live answers.</p></div></div>
+        <div id="examples-list" class="example-list"></div>
+        <div class="aside-note"><strong>Why compare these cases?</strong><p>Company scope, Finance-only evidence, withdrawals and conflicting terms are handled by the same underlying API.</p></div>
+      </aside>
+    </section>
+
+    <section id="feed-panel" aria-labelledby="feed-tab" class="workspace" hidden>
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Document feed playground</h2><p>Send one authenticated event at a time.</p></div><span class="endpoint">POST /events</span></div>
+          <div class="notice warning"><strong>Writes to the connected database.</strong> Use the generated demo document, not the supplied fixture IDs. Events are not sent until you press Send event.</div>
+          <form id="feed-form" autocomplete="off">
+            <div class="field"><label for="feed-company">Example credential</label><select id="feed-company"><option value="alder_feed">Alder · Feed</option><option value="birch_feed">Birch · Feed</option></select><p class="field-help">The server derives the company from the actual token.</p></div>
+            <div class="field"><label for="feed-token">Feed access token</label><div class="token-wrap"><input type="password" id="feed-token" placeholder="Paste your feed token" autocomplete="off" spellcheck="false"><button type="button" id="clear-feed" class="text-button">Clear</button></div><p class="field-help">Use <code id="feed-label">TOKEN_ALDER_FEED</code> from your private credentials.</p></div>
+            <div class="field"><div class="label-row"><label for="event-body">Event JSON</label><button class="text-button" id="new-demo" type="button">New demo document</button></div>
+              <textarea id="event-body" rows="13" required spellcheck="false"></textarea><p class="field-help" id="event-hint">Create a new demo document, revision 3.</p>
+            </div>
+            <button id="feed-submit" class="primary" type="submit">Send event <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <section class="panel results">
+          <div class="panel-heading"><div><h2>Event response</h2><p>The actual machine-readable ingestion status.</p></div><span id="event-http" class="http-status" hidden></span></div>
+          <div id="event-result" class="empty-state" aria-live="polite"><span class="empty-icon" aria-hidden="true">≡</span><strong>No event sent</strong><p>Choose a demo step, then send its event to see the result.</p></div>
+          <details id="event-raw" class="raw" hidden><summary>View raw API response</summary><pre id="event-json"></pre></details>
+          <div id="event-history" class="history" hidden><h3>Recent requests (this page)</h3><ul id="history-list"></ul></div>
+        </section>
+      </div>
+      <aside class="panel examples">
+        <div class="panel-heading"><div><h2>Walk through the feed</h2><p>Use the same feed token and generated document. Load and send each step in order. Expected statuses assume an unchanged payload.</p></div></div>
+        <p id="demo-id" class="demo-id"></p>
+        <div id="feed-examples" class="example-list"></div>
+        <div class="aside-note"><strong>After step 7</strong><p>Look up the generated supplier with a reader token for the same company. The withdrawn document should not produce an answer.</p><button id="lookup-demo" class="secondary wide" type="button">Load demo supplier into lookup</button></div>
+      </aside>
+    </section>
+    <footer><span>Procurement Evidence Pilot · Authenticated REST API</span><div><a href="/ready" target="_blank" rel="noopener noreferrer">Readiness JSON</a><a href="/docs" target="_blank" rel="noopener noreferrer">Swagger</a></div></footer>
+  </main>
+</body>
+</html>
